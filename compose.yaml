@@ -1,0 +1,82 @@
+name: code-moderator
+x-app: &app
+  build:
+    context: .
+    target: runtime
+  init: true
+  read_only: true
+  tmpfs: ["/tmp:size=64m,mode=1777"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+x-service: &service
+  <<: *app
+  environment:
+    APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env}
+    REDIS_URL: redis://redis:6379/0
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  networks: [data]
+
+services:
+  api:
+    <<: *service
+    networks: [data, edge]
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: ["artifacts:/data/artifacts:ro"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+  worker:
+    <<: *service
+    command: ["python", "-m", "celery", "-A", "app.workers.app:celery_app", "worker", "--loglevel=INFO", "--concurrency=1"]
+    volumes: ["artifacts:/data/artifacts"]
+    stop_grace_period: 30s
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: moderator
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/10-init.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "moderator"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes: ["redisdata:/data"]
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  test:
+    <<: *app
+    profiles: [test]
+    build:
+      context: .
+      target: test
+    networks: [isolated]
+
+networks:
+  edge: {}
+  data:
+    internal: true
+  isolated:
+    internal: true
+volumes:
+  pgdata: {}
+  redisdata: {}
+  artifacts: {}

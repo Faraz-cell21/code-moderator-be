@@ -1,0 +1,14 @@
+.env*
+!.env.example
+*.pem
+*.key
+__pycache__/
+*.py[cod]
+.*_cache/
+.coverage*
+htmlcov/
+.venv/
+storage/
+*.egg-info/
+dist/
+build/
