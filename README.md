@@ -9,27 +9,37 @@ Python 3.13.13, FastAPI, Celery, Redis and PostgreSQL 17 with pgvector. The init
 - Introduce `app/modules/<domain>` for use cases and repositories, `app/db` and `alembic/versions` for persistence in Phase 1. Add parsers, AI adapters and sandbox code in their assigned phases.
 - `docker/postgres` bootstraps the extension and non-superuser app role on an empty volume. The reference SQL under docs is never automatically executed.
 
-## Later local setup
+## Local development
 
-Use Docker Engine and Compose v2 or newer. Do everything for the backend in Docker. No host Python installation, virtual environment, host Redis or host database is needed. From this folder, when ready, copy `.env.example` to `.env` and fill in two distinct, random passwords. Keep the file private. PostgreSQL reads these initialization values only on first volume creation. Coordinate later password changes with database role rotation.
+Use Docker Engine with Compose support for `up --wait` and `watch --no-up`. Run commands from this directory. Make provides shortcuts. Python, packages, database services and quality tools run inside containers. No host Python installation or virtual environment is required.
 
 ```sh
-docker compose config --quiet
-docker compose up --build -d
+make up
 docker compose ps
-docker compose logs -f api worker
-docker compose down
+curl -fsS http://127.0.0.1:8000/api/v1/health/ready
 ```
 
-The API binds to http://127.0.0.1:8000. Redis and PostgreSQL have no published ports. Named volumes survive a normal shutdown. Use a separate Compose project for integration fixtures. Do not mount a Docker socket. No host directory is provided for repository execution.
+On first use, Make generates two passwords in a private, ignored `.env` using a disposable Docker container. Keep this file with your local setup. PostgreSQL reads these passwords only when initializing an empty volume. If the file is lost, restore the original credentials or rotate the database roles before restarting.
 
-## Later quality checks
+Without Make, copy `.env.example` to `.env`, fill in two distinct random passwords, then run `docker compose up --build --wait --wait-timeout 120`.
+
+Startup waits for PostgreSQL, Redis, a Celery ping and API readiness. [Liveness](http://127.0.0.1:8000/api/v1/health/live) checks the API process. [Readiness](http://127.0.0.1:8000/api/v1/health/ready) checks a pgvector query with the application role and a Redis ping. [API docs](http://127.0.0.1:8000/docs) are available on loopback. Redis and PostgreSQL have no published ports.
+
+- `make dev` starts the stack and watches `app/`, `pyproject.toml` and `uv.lock`. Compose rebuilds the API and worker on changes. Ctrl+C stops the watcher.
+- `docker compose logs -f api worker` follows the application logs.
+- `make down` stops the stack and keeps the database, Redis and artifact volumes.
+
+Use a separate Compose project for integration fixtures. Keep the Docker socket and untrusted repository code outside application containers.
+
+## Quality checks
+
+`make test` rebuilds the isolated test image and runs pytest. `make check` also runs Ruff lint, formatting checks and mypy. The equivalent Docker commands are
 
 ```sh
-docker compose --profile test build test
-docker compose --profile test run --rm test
-docker compose --profile test run --rm test ruff check --no-cache app tests
-docker compose --profile test run --rm test mypy --cache-dir=/tmp/mypy app
+docker compose run --build --rm test
+docker compose run --rm test ruff check --no-cache app tests
+docker compose run --rm test ruff format --check --no-cache app tests
+docker compose run --rm test mypy --cache-dir=/tmp/mypy app
 ```
 
 The isolated test target has no access to the data network. Rebuild after changes. Dependencies use uv.lock and install into the container's system Python. To update the lock deliberately after editing pyproject.toml, use a disposable Docker tool image with the project mounted, for example on Linux:

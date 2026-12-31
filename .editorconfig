@@ -10,3 +10,6 @@ indent_size = 2
 
 [*.{py,toml,sql}]
 indent_size = 4
+
+[Makefile]
+indent_style = tab

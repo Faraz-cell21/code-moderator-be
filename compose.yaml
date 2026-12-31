@@ -20,6 +20,14 @@ x-service: &service
     redis:
       condition: service_healthy
   networks: [data]
+  develop:
+    watch:
+      - action: rebuild
+        path: ./app
+      - action: rebuild
+        path: ./pyproject.toml
+      - action: rebuild
+        path: ./uv.lock
 
 services:
   api:
@@ -37,6 +45,14 @@ services:
     command: ["python", "-m", "celery", "-A", "app.workers.app:celery_app", "worker", "--loglevel=INFO", "--concurrency=1"]
     volumes: ["artifacts:/data/artifacts"]
     stop_grace_period: 30s
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - python -m celery -A app.workers.app:celery_app inspect ping --destination "celery@$$HOSTNAME" --timeout 3
+      interval: 30s
+      timeout: 8s
+      start_period: 15s
+      retries: 3
   db:
     image: pgvector/pgvector:pg17
     environment:
