@@ -1,6 +1,8 @@
 # Code Moderator backend
 
-Python 3.13.13, FastAPI, Celery, Redis and PostgreSQL 17 with pgvector. The initial API defines only GET /api/v1/health/live and GET /api/v1/health/ready. The worker has no application jobs. No business tables, migrations, agents or external calls have been activated.
+Code Moderator helps developers explore legacy repositories and review proposed changes locally. This repository contains the FastAPI service and Celery worker for the [React workspace](https://github.com/Faraz-cell21/code-moderator-fe). Docker Compose runs Python 3.13.13, Redis and PostgreSQL 17 with pgvector.
+
+The current API exposes liveness and readiness checks. The worker connects to Redis and responds to health checks. Repository import, analysis and supervised patch generation are [planned](docs/README.md). No AI provider or paid account is needed to run the stack.
 
 ## Boundaries
 

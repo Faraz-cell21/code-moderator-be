@@ -1,7 +1,7 @@
 [project]
 name = "code-moderator-be"
 version = "0.1.0"
-description = "Local repository analysis API and background workers"
+description = "FastAPI service and Celery worker for local codebase analysis and supervised modernization."
 requires-python = "==3.13.13"
 dependencies = [
   "fastapi>=0.115,<1",
