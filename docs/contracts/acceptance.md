@@ -1,6 +1,6 @@
 # Acceptance matrix
 
-These are future release gates. Run against pinned fixtures and retain expected and actual outputs, tool versions, commit, timings and redacted failure logs. A failed negative test blocks promotion.
+Phase 0 is a design review against the [fixture matrix](fixtures.md). Remaining rows are future release gates. Run against pinned fixtures and retain expected and actual outputs, tool versions, commit, timings and redacted failure logs. A failed negative test blocks promotion.
 
 | Phase | Required result | Negative or recovery test |
 | --- | --- | --- |

@@ -21,6 +21,7 @@ dev = ["pytest>=8,<10", "httpx>=0.28,<1", "ruff>=0.11,<1", "mypy>=1.15,<2"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+norecursedirs = ["ledger-py", "parcel-ts"]
 addopts = "-ra --strict-markers"
 
 [tool.ruff]

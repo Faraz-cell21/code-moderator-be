@@ -1,6 +1,6 @@
 # Backend delivery plan
 
-The [Docker development stack](../README.md#local-development) is ready for Phase 0. The phase deliverables below are planned. Phases 4 and 5 can overlap after Phase 3. Require both before Phase 6. Deployment remains a separate future decision.
+The [Docker development stack](../README.md#local-development) and [Phase 0 baseline](phases/00.md) are complete. Phases 1–10 are planned. Phases 4 and 5 can overlap after Phase 3. Require both before Phase 6. Deployment remains a separate future decision.
 
 - [Phase 0 · Baseline and decisions](phases/00.md)
 - [Phase 1 · Foundation and identity](phases/01.md)

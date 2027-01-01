@@ -37,6 +37,8 @@ Use a separate Compose project for integration fixtures. Keep the Docker socket 
 
 ## Quality checks
 
+Run `make fixtures` to build the pinned Python and TypeScript demo ZIPs in `storage/fixtures/`. This only packages sample data. The importer is planned for Phase 2.
+
 `make test` rebuilds the isolated test image and runs pytest. `make check` also runs Ruff lint, formatting checks and mypy. The equivalent Docker commands are
 
 ```sh
@@ -57,6 +59,7 @@ docker run --rm --user "$(id -u):$(id -g)" -e UV_CACHE_DIR=/tmp/uv -e UV_PYTHON_
 ## Design and delivery
 
 - [Phase plan](docs/README.md) and [acceptance tests](docs/contracts/acceptance.md)
+- [Phase 0 review](docs/phases/00.md) and [fixture inventory and requirement map](docs/contracts/fixtures.md)
 - [API](docs/contracts/api.md) and [Pydantic design models](docs/contracts/models.py)
 - [Data lifecycle](docs/contracts/database.md) and [reference DDL](docs/contracts/schema.sql)
 - [Agents](docs/contracts/agents.md), [retrieval](docs/contracts/retrieval.md) and [sandbox](docs/contracts/security.md)

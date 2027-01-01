@@ -407,6 +407,10 @@ CREATE INDEX ON jobs (parent_id);
 
 CREATE INDEX ON jobs (status,lease_until);
 
+-- The resource and its originating job are created in the same transaction.
+ALTER TABLE analysis_runs ADD COLUMN job_id uuid NOT NULL UNIQUE REFERENCES jobs(id) ON DELETE CASCADE;
+ALTER TABLE executions ADD COLUMN job_id uuid NOT NULL UNIQUE REFERENCES jobs(id) ON DELETE CASCADE;
+
 CREATE TABLE idempotency_keys (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     created_at timestamptz NOT NULL DEFAULT now(),

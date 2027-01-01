@@ -22,7 +22,9 @@ Cap JSON at 128 KiB and input lists at 100 unless tighter limits apply. Trim req
 
 SSE means text/event-stream. Set id to a monotonically increasing event_id per stream. Use Appendix B event names plus message.delta, message.evidence, job.succeeded, job.failed, job.cancelled and job.timed_out. Encode Event as JSON data. Heartbeat every 15 seconds. Replay after integer Last-Event-ID for 24 hours. Return 409 for expired offsets before opening, then clients refetch state. Close on terminal state or revoked session. Send only verified evidence and safe summaries. Do not persist raw provider streams.
 
-Require at least one verified Evidence per finding, exactly one origin (rule with version or model), and no duplicate tasks or missing prerequisites. Reject cyclic task graphs and edits to approved plans. Include renamed and deleted paths in diff checks. Refuse export on stale digest, incomplete validation or missing approval. Consent and configured adapters are both required before external calls.
+For evidence navigation, FileFilter.path matches the exact normalized path within the authorized snapshot. Resolve the resulting SourceFile.id before requesting Lines. Never substitute another revision if the path is missing.
+
+Require at least one verified Evidence per finding, exactly one origin (rule with version or model with provider), and no duplicate tasks or missing prerequisites. Reject cyclic task graphs and edits to approved plans. Include renamed and deleted paths in diff checks. Refuse export on stale digest, incomplete validation or missing approval. Consent and configured adapters are both required before external calls.
 
 ## Identity and workspaces
 
@@ -160,7 +162,7 @@ Require at least one verified Evidence per finding, exactly one origin (rule wit
 | FindingFilter | severity:Severity\|None=None, category:NameText\|None=None, status:Disposition\|None=None, path:RepoPath\|None=None |
 | Annotation(Version) | status:Disposition, note:Text |
 | Finding(Annotation) | id:UUID, analysis_id:UUID, severity:Severity, category:str, confidence:Score, title:str, description:str, evidence:list[Evidence], remediation:str, origin:Origin |
-| Origin | rule_id:str\|None, analyzer_version:str\|None, model:str\|None |
+| Origin | rule_id:str\|None, analyzer_version:str\|None, model:str\|None, provider:str\|None |
 | Edge | source:str, target:str, kind:str, confidence:Score, evidence:Evidence |
 | Dependency | ecosystem:str, package:str, declared:str, resolved:str\|None, latest:str\|None, evidence:Evidence |
 | ConversationCreate(Revision) | title:NameText |
