@@ -8,6 +8,8 @@ Allow one repository per project. Resolve refs once and record the Git commit an
 
 Enforce composite snapshot keys for file, symbol, index and graph references. In one transaction lock the authorized ancestor chain, verify every project and snapshot binding including all JSON IDs, and enforce matching plan, task, execution and artifact ownership. Require the same index for parent chunks. Resolve polymorphic result_id by job type and stream_id by authorized parent. Never accept these IDs as evidence of access. Read project status from latest jobs. Increment plan version for every task edit and keep approved versions immutable. Append decisions and audit records only.
 
+Insert the job first and link it through analysis_runs.job_id or executions.job_id before committing the 202 response. Verify job type, actor and project in this transaction. Keep the originating job for the lifetime of the resource. A subsequent validation or export gets its own job. Populate jobs.result_id on success only.
+
 ## JSONB types
 
 Validate at write and read with the API dictionary. Reject extra properties. Arrays preserve order and contain no nulls. No credentials, full prompts or source in metadata. The following mappings cover all jsonb columns.
@@ -56,14 +58,14 @@ Archive hides projects immediately, stops active jobs and revokes downloads. Pur
 | code_chunks | snapshot_id:repository_snapshots, index_id:index_versions, file_id:repository_files, symbol_id:code_symbols?, parent_id:code_chunks?, chunk_type:text, body:text, line_start:int, line_end:int, metadata:jsonb, lexemes:tsvector, embedding:vector(384)? | !snapshot_id,id +index_id,file_id |
 | dependency_nodes | snapshot_id:repository_snapshots, ecosystem:text, package_name:text, declared_version:text?, resolved_version:text?, latest_version:text?, source_file:repository_files | !snapshot_id,id +snapshot_id,package_name |
 | dependency_edges | snapshot_id:repository_snapshots, source_node:dependency_nodes, target_node:dependency_nodes, edge_type:text, confidence:real, evidence:jsonb | !snapshot_id,source_node,target_node,edge_type |
-| analysis_runs | project_id:projects, snapshot_id:repository_snapshots, status:text, profile:text, options:jsonb, started_at:time?, completed_at:time?, summary:jsonb | +project_id,status |
+| analysis_runs | project_id:projects, job_id:jobs, snapshot_id:repository_snapshots, status:text, profile:text, options:jsonb, started_at:time?, completed_at:time?, summary:jsonb | !job_id +project_id,status |
 | findings | analysis_id:analysis_runs, category:text, severity:text, confidence:real, title:text, description:text, status:text, evidence:jsonb, remediation:text, origin:jsonb, note:text, version:int | +analysis_id,severity,status |
 | conversations | project_id:projects, snapshot_id:repository_snapshots, user_id:users^, title:text | +project_id,user_id |
 | messages | conversation_id:conversations, role:text, content:text, citations:jsonb, model_metadata:jsonb | – |
 | retrieval_traces | message_id:messages, index_id:index_versions, query:text, candidates:jsonb, selected:jsonb | !message_id |
 | plans | project_id:projects, snapshot_id:repository_snapshots, created_by:users^, goal:text, scope:jsonb, constraints_json:jsonb, finding_ids:jsonb, status:text, version:int | +project_id,status |
 | plan_tasks | plan_id:plans, position:int, title:text, goal:text, status:text, risk:text, acceptance:jsonb, dependencies:jsonb, scope:jsonb, validation_profile:text | !plan_id,position |
-| executions | task_id:plan_tasks, snapshot_id:repository_snapshots, status:text, sandbox_ref:text?, attempt:int, config:jsonb, diff_sha256:text?, started_at:time?, completed_at:time? | !task_id,attempt +status,created_at |
+| executions | task_id:plan_tasks, job_id:jobs, snapshot_id:repository_snapshots, status:text, sandbox_ref:text?, attempt:int, config:jsonb, diff_sha256:text?, started_at:time?, completed_at:time? | !job_id !task_id,attempt +status,created_at |
 | jobs | project_id:projects, actor_id:users^, type:text, status:text, progress:int, attempts:int, parent_id:jobs?, result_id:uuid?, error:jsonb?, lease_until:time?, dispatched_at:time? | +status,lease_until |
 | idempotency_keys | actor_id:users, route:text, key:uuid, payload_hash:text, http_status:int?, response:jsonb?, expires_at:time | !actor_id,route,key +expires_at |
 | agent_runs | job_id:jobs, execution_id:executions?, agent_name:text, status:text, model:text, prompt_version:text, trace_ref:text, usage:jsonb, checkpoint:jsonb | – |

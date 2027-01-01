@@ -1,4 +1,4 @@
-.PHONY: up dev down test check
+.PHONY: up dev down test check fixtures
 
 up: .env
 	docker compose up --build --wait --wait-timeout 120
@@ -23,3 +23,8 @@ check: test
 	credentials=$$(docker run --rm --network none python:3.13.13-slim-bookworm \
 		python -c 'import secrets; print("POSTGRES_PASSWORD=" + secrets.token_hex(32)); print("APP_DB_PASSWORD=" + secrets.token_hex(32))'); \
 	printf '%s\n' "$$credentials" > .env
+
+fixtures: .env
+	mkdir -p storage/fixtures
+	docker compose run --build --rm --user "$$(id -u):$$(id -g)" \
+		--volume "$$PWD/storage/fixtures:/out" test python tests/fixtures/archives.py

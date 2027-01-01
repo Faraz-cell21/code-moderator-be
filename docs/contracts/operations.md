@@ -1,6 +1,8 @@
 # Technical decisions and deployment blueprint
 
-Phase 0 records choices and verification work. Only local scaffolding is authorized now. The checks below are pending. No hosted account, paid service, model download or Docker daemon access is required to read or edit the projects.
+The decisions below guide local implementation. Verification of future services remains pending. No hosted account, paid service, model download or Docker daemon access is required to read or edit the projects.
+
+The [Phase 0 review](../phases/00.md) records the accepted baseline, dependencies and verification schedule.
 
 ## Decisions
 

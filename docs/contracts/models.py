@@ -228,6 +228,7 @@ class Origin(Contract):
     rule_id: str | None
     analyzer_version: str | None
     model: str | None
+    provider: str | None
 
 
 class Edge(Contract):
